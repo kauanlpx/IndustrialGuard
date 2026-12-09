@@ -1,0 +1,58 @@
+services:
+  db:
+    image: postgres:16
+    environment:
+      POSTGRES_DB: industrial_guard
+      POSTGRES_USER: industrial
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:-industrial_dev_password}
+    ports: ["127.0.0.1:5434:5432"]
+    volumes: [pgdata:/var/lib/postgresql/data]
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U industrial -d industrial_guard"]
+      interval: 5s
+      timeout: 5s
+      retries: 10
+  backend:
+    build: ./backend
+    env_file: .env
+    ports: ["127.0.0.1:8001:8000"]
+    depends_on:
+      db:
+        condition: service_healthy
+    volumes: ["./backend:/app"]
+  frontend:
+    build: ./frontend
+    ports: ["127.0.0.1:5174:5173"]
+    environment:
+      VITE_API_URL: http://localhost:8001
+    depends_on: [backend]
+    volumes: ["./frontend/src:/app/src"]
+  mosquitto:
+    image: eclipse-mosquitto:2.0.20
+    ports: ["127.0.0.1:1883:1883"]
+    volumes: ["./infra/mosquitto.conf:/mosquitto/config/mosquitto.conf:ro"]
+  opcua-sim:
+    build: ./backend
+    command: python -m app.opcua_sim
+    volumes: ["./backend:/app"]
+  gateway:
+    build: ./backend
+    command: python -m app.gateway
+    env_file: .env
+    restart: unless-stopped
+    depends_on: [backend, mosquitto, opcua-sim]
+    volumes: ["./backend:/app"]
+  prometheus:
+    image: prom/prometheus:v2.55.1
+    ports: ["127.0.0.1:9090:9090"]
+    volumes: ["./infra/prometheus.yml:/etc/prometheus/prometheus.yml:ro"]
+  grafana:
+    image: grafana/grafana:11.3.1
+    ports: ["127.0.0.1:3000:3000"]
+    environment:
+      GF_SECURITY_ADMIN_PASSWORD: ${GRAFANA_PASSWORD:-admin_dev}
+    volumes:
+      - ./infra/grafana/provisioning:/etc/grafana/provisioning:ro
+      - ./infra/grafana/dashboards:/var/lib/grafana/dashboards:ro
+volumes:
+  pgdata:
