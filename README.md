@@ -1,6 +1,6 @@
 # Industrial Guard
 
-<<<<<<< HEAD
+
 Plataforma para monitoramento industrial de ativos, ingestão de telemetria em tempo real, detecção automática de desvios e gestão de ordens de manutenção.
 
 ## Arquitetura
@@ -165,4 +165,4 @@ O objetivo do Industrial Guard é demonstrar como tecnologias de desenvolvimento
 ## Desenvolvimento
 
 Projeto desenvolvido com foco em integração de sistemas, monitoramento industrial, comunicação entre dispositivos e desenvolvimento Full Stack.
->>>>>>> 595788cff311eab209e726a9ec2a651d215f4050
+
