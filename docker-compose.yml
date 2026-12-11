@@ -42,6 +42,13 @@ services:
     restart: unless-stopped
     depends_on: [backend, mosquitto, opcua-sim]
     volumes: ["./backend:/app"]
+  pump-sim:
+    build: ./backend
+    command: python -m app.pump_sim
+    env_file: .env
+    restart: unless-stopped
+    depends_on: [backend, mosquitto]
+    volumes: ["./backend:/app"]
   prometheus:
     image: prom/prometheus:v2.55.1
     ports: ["127.0.0.1:9090:9090"]
@@ -50,6 +57,7 @@ services:
     image: grafana/grafana:11.3.1
     ports: ["127.0.0.1:3000:3000"]
     environment:
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:-industrial_dev_password}
       GF_SECURITY_ADMIN_PASSWORD: ${GRAFANA_PASSWORD:-admin_dev}
     volumes:
       - ./infra/grafana/provisioning:/etc/grafana/provisioning:ro

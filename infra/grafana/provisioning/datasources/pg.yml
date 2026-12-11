@@ -1,0 +1,9 @@
+apiVersion: 1
+datasources:
+  - name: Telemetria
+    uid: igpg
+    type: postgres
+    url: db:5432
+    user: industrial
+    secureJsonData: {password: $POSTGRES_PASSWORD}
+    jsonData: {database: industrial_guard, sslmode: disable}

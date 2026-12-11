@@ -3,10 +3,12 @@ from datetime import datetime, timezone
 from typing import Literal
 import logging
 import math
+import os
 import time
 
 from fastapi import Depends, FastAPI, HTTPException, Query
 from fastapi.middleware.cors import CORSMiddleware
+from paho.mqtt import publish
 from prometheus_client import Counter, Histogram, make_asgi_app
 from pydantic import BaseModel, EmailStr, Field
 from sqlalchemy import desc, func, select
@@ -481,3 +483,16 @@ def dashboard(db: Session = Depends(get_db), u: m.User = Depends(current_user)):
             m.MaintenanceOrder, m.MaintenanceOrder.status.in_(["open", "in_progress"])
         ),
     }
+
+
+class FaultIn(BaseModel):
+    fault: Literal["normal", "cavitacao", "filtro", "vazamento", "rolamento"]
+
+
+@app.post(P + "/simulator/fault")
+def simulator_fault(d: FaultIn, u: m.User = Depends(admin)):
+    try:
+        publish.single("ig/sim/command", d.fault, qos=1, retain=True, hostname=os.getenv("MQTT_HOST", "mosquitto"))
+    except OSError:
+        raise HTTPException(503, "Broker MQTT indisponível")
+    return {"fault": d.fault}

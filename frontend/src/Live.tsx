@@ -21,6 +21,7 @@ import type {
   TelemetryPoint,
 } from './types';
 import { ApiCaller, UnauthorizedError, formatDateTime } from './api';
+import PumpPanel from './components/PumpPanel';
 
 const SPAN = 120_000;
 const W = 600;
@@ -436,6 +437,8 @@ export default function Live({
           </button>
         ))}
       </section>
+
+      <PumpPanel api={api} equipment={d.equipment} sensors={d.sensors} points={pointsBySensor} />
 
       <section className="panel toolbar-panel">
         <div className="toolbar">
